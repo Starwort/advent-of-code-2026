@@ -25,7 +25,7 @@ raw = aoc_helper.fetch(1, 2026)
 
 
 def parse_raw(raw: str):
-    return ...
+    return extract_ints(raw)
 
 
 data = parse_raw(raw)
@@ -35,7 +35,7 @@ data = parse_raw(raw)
 # force type inference to happen, AFAIK - but this won't work with standard
 # collections (list, set, dict, tuple)
 def part_one(data=data):
-    ...
+    return list(Counter(data).most_common(3)).mapped(lambda i: i[0]).prod()
 
 
 aoc_helper.lazy_test(day=1, year=2026, parse=parse_raw, solution=part_one)
@@ -45,7 +45,7 @@ aoc_helper.lazy_test(day=1, year=2026, parse=parse_raw, solution=part_one)
 # force type inference to happen, AFAIK - but this won't work with standard
 # collections (list, set, dict, tuple)
 def part_two(data=data):
-    ...
+    return list(Counter(data).most_common()[-3:]).mapped(lambda i: i[0]).prod()
 
 
 aoc_helper.lazy_test(day=1, year=2026, parse=parse_raw, solution=part_two)
