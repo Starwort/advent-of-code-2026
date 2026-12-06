@@ -1,18 +1,17 @@
 from collections import Counter, defaultdict, deque
 
 import aoc_helper
+from aoc_helper import decode_text  # iter,
 from aoc_helper import (
     Grid,
     PrioQueue,
     SparseGrid,
-    decode_text,
     extract_ints,
     extract_iranges,
     extract_ranges,
     extract_uints,
     frange,
     irange,
-    iter,
     list,
     map,
     multirange,
@@ -32,7 +31,26 @@ def parse_raw(raw: str):
         data[int(light)] |= connected
         for other in connected:
             data[other].add(int(light))
-    return data
+    grid = list([list([next(k for k, v in data.items() if len(v) == 2)])])
+    used = {grid[0][0]}
+    while True:
+        val = next(
+            val for val in data[grid[0][-1]] if len(data[val]) <= 3 and val not in used
+        )
+        used.add(val)
+        grid[0].append(val)
+        if len(data[val]) == 2:
+            break
+    for row in iter(
+        lambda: grid[-1]
+        .mapped(lambda n: data[n] - used)
+        .filtered(lambda i: i != set())
+        .mapped(set.pop),
+        list(),
+    ):
+        used |= set(row)
+        grid.append(row)
+    return Grid(grid)
 
 
 data = parse_raw(raw)
@@ -42,18 +60,7 @@ data = parse_raw(raw)
 # force type inference to happen, AFAIK - but this won't work with standard
 # collections (list, set, dict, tuple)
 def part_one(data=data):
-    work = {k for k, v in data.items() if len(v) == 2}
-    seen = set()
-    while work:
-        if len(work) == 1:
-            return work.pop()
-        next = set()
-        for light in work:
-            for neighbour in data[light]:
-                if neighbour not in seen:
-                    next.add(neighbour)
-        seen |= work
-        work = next
+    return data[data.width // 2, data.height // 2]
 
 
 aoc_helper.lazy_test(day=6, year=2026, parse=parse_raw, solution=part_one)
@@ -63,46 +70,11 @@ aoc_helper.lazy_test(day=6, year=2026, parse=parse_raw, solution=part_one)
 # force type inference to happen, AFAIK - but this won't work with standard
 # collections (list, set, dict, tuple)
 def part_two(data=data, is_test=False):
-    grid = {(0, 0): next(k for k, v in data.items() if len(v) == 2)}
-    x, y = data[grid[0, 0]]
-    grid[1, 0] = x
-    grid[0, 1] = y
-    x, y = 1, 0
-    used = set(grid.values())
-    # expand the diagonal frontier
-    while True:
-        did_anything = False
-        off = 0
-        while (x - off, y + off) not in grid:
-            off += 1
-        while (x - off, y + off) in grid:
-            cx = x - off
-            cy = y + off
-            for neighbour in data[grid[cx, cy]]:
-                if neighbour in used:
-                    continue
-                if any(
-                    its_neighbour == grid.get((cx - 1, cy + 1))
-                    for its_neighbour in data[neighbour]
-                ) or (
-                    (cx - 1, cy + 1) not in grid
-                    and not any(
-                        its_neighbour == grid.get((cx + 1, cy - 1))
-                        for its_neighbour in data[neighbour]
-                    )
-                ):
-                    grid[cx, cy + 1] = neighbour
-                    did_anything = True
-                else:
-                    grid[cx + 1, cy] = neighbour
-                    did_anything = True
-                used.add(neighbour)
-            off += 1
-        x, y = max(grid)
-        if not did_anything:
-            break
-
     if is_test:
+        x1, y1 = 11, 20
+        x2, y2 = 10, 22
+        x3, y3 = 12, 20
+        target = 7
         x1, y1 = 11, 20
         x2, y2 = 10, 22
         x3, y3 = 12, 20
@@ -112,6 +84,8 @@ def part_two(data=data, is_test=False):
         x2, y2 = 29, 59
         x3, y3 = 56, 35
         target = 2026
+
+    grid = data.to_sparse(lambda: -1)
 
     pos_1 = next(k for k, v in grid.items() if v == 1)
     grid = {(x - pos_1[0], y - pos_1[1]): v for (x, y), v in grid.items()}
