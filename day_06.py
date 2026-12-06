@@ -113,12 +113,9 @@ def part_two(data=data,is_test = False):
     pos_1 = next(k for k, v in grid.items() if v == 1)
     grid = {(x - pos_1[0],y-pos_1[1]): v for (x,y),v in grid.items()}
     pos_2= next(k for k, v in grid.items() if v == 2)
-    print_grid(grid)
     grid = flip_grid(pos_2, x2 - x1, y2 - y1, grid)
     pos_3= next(k for k, v in grid.items() if v == 3)
-    print_grid(grid)
     grid = flip_grid(pos_3, x3 - x1, y3 - y1, grid)
-    print_grid(grid)
 
     x, y = next(k for k, v in grid.items() if v == target)
 
@@ -142,31 +139,21 @@ def flip_grid(pos, ex, ey, grid):
 
     match pos:
         case (P.x, P.y):
-            print(pos, (ex,ey))
             pass
         case (P.mx, P.y):
             grid = {(-x, y): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.mx, P.my):
             grid = {(-x, -y): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.x, P.my):
             grid = {(x, -y): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.y, P.x):
             grid = {(y, x): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.my, P.x):
             grid = {(-y, x): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.my, P.mx):
             grid = {(-y, -x): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
         case (P.y, P.mx):
             grid = {(y, -x): v for (x, y), v in grid.items()}
-            print(pos, (ex,ey))
-        case _:
-            print(pos, (ex,ey), "no match!")
     return grid
 
 
