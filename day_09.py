@@ -215,7 +215,10 @@ def print_grid(data, include_partial=True):
         print("".join(table.get(cell, ".") for cell in row))
 
 
-assert part_one(parse_raw("""..........
+assert (
+    part_one(
+        parse_raw(
+            """..........
 .|.F..|...
 ..|....-..
 ...L.F-..J
@@ -224,7 +227,11 @@ L...#...-.
 ..7#L..|..
 |.........
 ..||..-.-.
-..........""")) == 1853455
+.........."""
+        )
+    )
+    == 1853455
+)
 aoc_helper.lazy_test(
     day=9,
     year=2026,
@@ -325,7 +332,7 @@ def part_two(data=data):
                         [
                             edge
                             for node in loop
-                            for (a,b), edge in edge_cache[node].items()
+                            for (a, b), edge in edge_cache[node].items()
                             if (a in loop) != (b in loop)
                         ]
                     )
